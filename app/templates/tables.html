@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+
+{% block title %}Database Tables - Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table-schema {
+        font-size: 0.9em;
+    }
+    .table-name {
+        font-family: 'Courier New', monospace;
+        font-weight: bold;
+    }
+    .column-info {
+        font-size: 0.85em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-table"></i> Database Tables</h2>
+        <p class="text-muted">Explore available tables and their schemas for better understanding of your data structure.</p>
+        <div class="alert alert-info">
+            <i class="fas fa-shield-alt"></i>
+            <strong>Access Restricted:</strong> Only authorized tables are displayed and accessible.
+        </div>
+    </div>
+</div>
+
+{% if tables %}
+<div class="row">
+    {% for table in tables %}
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>
+                    <i class="fas fa-database text-primary"></i>
+                    <span class="table-name">{{ table.name }}</span>
+                </h5>
+                <span class="badge bg-info">{{ table.row_count }} rows</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6><i class="fas fa-columns"></i> Table Schema</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-schema">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Column Name</th>
+                                        <th>Data Type</th>
+                                        <th>Nullable</th>
+                                        <th>Default</th>
+                                        <th>Primary Key</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for column in table.columns %}
+                                    <tr>
+                                        <td><code>{{ column[0] }}</code></td>
+                                        <td><span class="badge bg-secondary">{{ column[1] }}</span></td>
+                                        <td>
+                                            {% if column[2] == 'YES' %}
+                                                <span class="text-success">Yes</span>
+                                            {% else %}
+                                                <span class="text-danger">No</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if column[3] %}
+                                                <code>{{ column[3] }}</code>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if column[4] == 'YES' %}
+                                                <span class="badge bg-warning">PK</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-info-circle"></i> Table Description</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                {% if table.name == 'FCT__CLIENT_ENGAGEMENT' %}
+                                <p class="mb-2"><strong>Main Fact Table</strong></p>
+                                <p class="text-muted small">
+                                    Contains daily advertising performance metrics including spend, clicks, impressions, 
+                                    conversions, and revenue data. This is the foundation table for all analytics.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-check text-success"></i> Daily granularity</li>
+                                    <li><i class="fas fa-check text-success"></i> All performance metrics</li>
+                                    <li><i class="fas fa-check text-success"></i> Calculated KPIs</li>
+                                </ul>
+                                {% elif table.name == 'ADS_PERFORMANCE_30DAY_COMPARISON' %}
+                                <p class="mb-2"><strong>Analytics Data Mart</strong></p>
+                                <p class="text-muted small">
+                                    Provides period-over-period analysis with 30-day comparisons, trend indicators, 
+                                    and percentage changes for business intelligence.
+                                </p>
+                                <ul class="list-unstyled small">
+                                    <li><i class="fas fa-check text-success"></i> Period comparisons</li>
+                                    <li><i class="fas fa-check text-success"></i> Trend indicators</li>
+                                    <li><i class="fas fa-check text-success"></i> Percentage changes</li>
+                                </ul>
+                                {% else %}
+                                <p class="text-muted small">
+                                    Additional authorized table in the analytics database.
+                                </p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6><i class="fas fa-play"></i> Quick Queries</h6>
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('query') }}?query=SELECT * FROM {{ table.name }} LIMIT 10;" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye"></i> View Sample Data
+                                </a>
+                                <a href="{{ url_for('query') }}?query=SELECT COUNT(*) as total_rows FROM {{ table.name }};" class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-calculator"></i> Count Rows
+                                </a>
+                                {% if table.name == 'FCT__CLIENT_ENGAGEMENT' %}
+                                <a href="{{ url_for('query') }}?query=SELECT SUM(SPEND) as total_spend, SUM(REVENUE) as total_revenue FROM {{ table.name }};" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-dollar-sign"></i> Total Metrics
+                                </a>
+                                {% elif table.name == 'ADS_PERFORMANCE_30DAY_COMPARISON' %}
+                                <a href="{{ url_for('query') }}?query=SELECT * FROM {{ table.name }} WHERE CTR_TREND = '🟢' LIMIT 5;" class="btn btn-outline-success btn-sm">
+                                    <i class="fas fa-chart-line"></i> Improving Campaigns
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Table Relationships</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Data Flow:</h6>
+                        <div class="text-center">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <div class="text-center">
+                                    <div class="badge bg-primary p-2 mb-2">Raw Data</div>
+                                    <div><i class="fas fa-arrow-down"></i></div>
+                                </div>
+                                <div class="mx-3">
+                                    <div class="badge bg-secondary p-2 mb-2">Staging</div>
+                                    <div><i class="fas fa-arrow-down"></i></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="badge bg-success p-2 mb-2">Fact Table</div>
+                                    <div><i class="fas fa-arrow-down"></i></div>
+                                </div>
+                                <div class="mx-3">
+                                    <div class="badge bg-info p-2 mb-2">Data Mart</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Usage Recommendations:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-database text-primary"></i> <strong>fct__client_engagement:</strong> Use for detailed daily analysis</li>
+                            <li><i class="fas fa-chart-line text-success"></i> <strong>ads_performance_30day_comparison:</strong> Use for trend analysis and comparisons</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h5><i class="fas fa-exclamation-triangle"></i> No Tables Found</h5>
+            <p>No authorized database tables were found. This could mean:</p>
+            <ul>
+                <li>The database connection is not properly configured</li>
+                <li>The authorized tables don't exist or are empty</li>
+                <li>The tables haven't been created yet</li>
+                <li>Database credentials are incorrect</li>
+            </ul>
+            <p>Please check your environment variables and ensure the authorized tables are properly set up.</p>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h6><i class="fas fa-shield-alt"></i> Access Restrictions</h6>
+            <p class="mb-0">
+                This application is configured to provide access to authorized analytics tables only. 
+                All queries are validated to ensure they only access the permitted tables: 
+                <strong>fct__client_engagement</strong> and <strong>ads_performance_30day_comparison</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Add click handlers for quick query buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const quickQueryButtons = document.querySelectorAll('.btn-outline-primary, .btn-outline-info, .btn-outline-success');
+    quickQueryButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (this.href.includes('query=')) {
+                e.preventDefault();
+                const query = this.href.split('query=')[1];
+                window.location.href = "{{ url_for('query') }}?query=" + encodeURIComponent(decodeURIComponent(query));
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

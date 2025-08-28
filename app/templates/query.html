@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}Query Tool - Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .query-editor {
+        font-family: 'Courier New', monospace;
+        min-height: 200px;
+    }
+    .results-table {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    .query-examples {
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-search"></i> SQL Query Tool</h2>
+        <p class="text-muted">Execute custom SQL queries to explore your advertising performance data.</p>
+        <div class="alert alert-info">
+            <i class="fas fa-shield-alt"></i>
+            <strong>Access Restricted:</strong> Queries are limited to authorized tables only.
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-code"></i> SQL Query Editor</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="sql_query" class="form-label">Enter your SQL query:</label>
+                        <textarea 
+                            class="form-control query-editor" 
+                            id="sql_query" 
+                            name="sql_query" 
+                            rows="8" 
+                            placeholder="SELECT * FROM fct__client_engagement LIMIT 10;"
+                            required>{{ query or '' }}</textarea>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play"></i> Execute Query
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearQuery()">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if results is defined and results is not none %}
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-table"></i> Query Results</h5>
+                <span class="badge bg-success">{{ row_count }} rows</span>
+            </div>
+            <div class="card-body results-table">
+                {% if table_html %}
+                    {{ table_html | safe }}
+                {% else %}
+                    <p class="text-muted">No results to display.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Query Examples</h5>
+            </div>
+            <div class="card-body query-examples">
+                <h6>Basic Queries:</h6>
+                <div class="mb-3">
+                    <small class="text-muted">View recent data:</small>
+                    <code class="d-block mt-1">SELECT * FROM fct__client_engagement ORDER BY date DESC LIMIT 10;</code>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Total spend by platform:</small>
+                    <code class="d-block mt-1">SELECT platform, SUM(spend) as total_spend FROM fct__client_engagement GROUP BY platform;</code>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Campaign performance:</small>
+                    <code class="d-block mt-1">SELECT campaign, SUM(revenue) as total_revenue, ROUND(SUM(revenue)/SUM(spend)*100, 2) as roas FROM fct__client_engagement GROUP BY campaign;</code>
+                </div>
+
+                <hr>
+                
+                <h6>Advanced Analysis:</h6>
+                <div class="mb-3">
+                    <small class="text-muted">Trend analysis:</small>
+                    <code class="d-block mt-1">SELECT * FROM ads_performance_30day_comparison WHERE ctr_trend = '🟢';</code>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Improving campaigns:</small>
+                    <code class="d-block mt-1">SELECT * FROM ads_performance_30day_comparison WHERE spend_pct_change > 0 ORDER BY spend_pct_change DESC;</code>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Top performing campaigns:</small>
+                    <code class="d-block mt-1">SELECT campaign, daily_spend, daily_revenue, daily_roas_percentage FROM ads_performance_30day_comparison ORDER BY daily_spend DESC LIMIT 5;</code>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Available Tables</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>fct__client_engagement</strong>
+                    <small class="text-muted d-block">Daily advertising metrics</small>
+                </div>
+                <div class="mb-2">
+                    <strong>ads_performance_30day_comparison</strong>
+                    <small class="text-muted d-block">Period-over-period analysis</small>
+                </div>
+                <a href="{{ url_for('tables') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-table"></i> View Schema
+                </a>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-shield-alt"></i> Security Notice</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    <i class="fas fa-info-circle"></i>
+                    All queries are validated to ensure they only access authorized tables. 
+                    Unauthorized table access attempts will be blocked.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function clearQuery() {
+    document.getElementById('sql_query').value = '';
+}
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.getElementById('sql_query');
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl+Enter to execute query
+    if (e.ctrlKey && e.key === 'Enter') {
+        e.preventDefault();
+        document.querySelector('form').submit();
+    }
+    
+    // Ctrl+Shift+C to clear
+    if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+        e.preventDefault();
+        clearQuery();
+    }
+});
+</script>
+{% endblock %}

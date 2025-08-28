@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Analytics Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-light p-5 rounded">
+            <h1 class="display-4">
+                <i class="fas fa-chart-line text-primary"></i>
+                Welcome to Analytics Dashboard
+            </h1>
+            <p class="lead">
+                Explore your advertising performance data with powerful analytics tools and SQL query capabilities.
+            </p>
+            <hr class="my-4">
+            <p>
+                This dashboard provides comprehensive insights into your advertising campaigns, 
+                including performance metrics, trend analysis, and custom query capabilities.
+            </p>
+            <div class="alert alert-info">
+                <i class="fas fa-shield-alt"></i>
+                <strong>Access Restricted:</strong> This application provides access to authorized analytics tables only.
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-tachometer-alt fa-3x text-primary mb-3"></i>
+                <h5 class="card-title">Analytics Dashboard</h5>
+                <p class="card-text">
+                    View key performance indicators and predefined analytics reports.
+                </p>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-chart-bar"></i> View Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-search fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Query Tool</h5>
+                <p class="card-text">
+                    Execute custom SQL queries to explore your data in detail.
+                </p>
+                <a href="{{ url_for('query') }}" class="btn btn-success">
+                    <i class="fas fa-database"></i> Run Queries
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-robot fa-3x text-warning mb-3"></i>
+                <h5 class="card-title">AI Assistant</h5>
+                <p class="card-text">
+                    Ask questions in natural language and let AI generate SQL queries.
+                </p>
+                <a href="{{ url_for('ai_query') }}" class="btn btn-warning">
+                    <i class="fas fa-magic"></i> Ask AI
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-table fa-3x text-info mb-3"></i>
+                <h5 class="card-title">Database Tables</h5>
+                <p class="card-text">
+                    Explore available tables and their schemas for better understanding.
+                </p>
+                <a href="{{ url_for('tables') }}" class="btn btn-info">
+                    <i class="fas fa-list"></i> View Tables
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> Available Data Tables</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-area text-primary"></i> FCT__CLIENT_ENGAGEMENT</h6>
+                        <p class="text-muted">
+                            Main fact table containing daily advertising performance metrics including spend, 
+                            clicks, impressions, conversions, and revenue data.
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6><i class="fas fa-chart-line text-success"></i> ADS_PERFORMANCE_30DAY_COMPARISON</h6>
+                        <p class="text-muted">
+                            Data mart providing period-over-period analysis with 30-day comparisons, 
+                            trend indicators, and percentage changes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Quick Start Examples</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Basic Queries:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>SELECT * FROM fct__client_engagement LIMIT 10;</code></li>
+                            <li><code>SELECT SUM(spend) FROM fct__client_engagement;</code></li>
+                            <li><code>SELECT campaign, SUM(revenue) FROM fct__client_engagement GROUP BY campaign;</code></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Advanced Analysis:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>SELECT * FROM ads_performance_30day_comparison WHERE ctr_trend = '🟢';</code></li>
+                            <li><code>SELECT * FROM ads_performance_30day_comparison WHERE spend_pct_change > 0;</code></li>
+                            <li><code>SELECT * FROM ads_performance_30day_comparison ORDER BY daily_spend DESC LIMIT 5;</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning">
+            <h6><i class="fas fa-exclamation-triangle"></i> Access Restrictions</h6>
+            <p class="mb-0">
+                This application is configured to provide access to authorized analytics tables only. 
+                All queries are validated to ensure they only access the permitted tables: 
+                <strong>fct__client_engagement</strong> and <strong>ads_performance_30day_comparison</strong>.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

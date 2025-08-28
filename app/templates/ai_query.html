@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}AI Query Assistant - Analytics Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ai-question {
+        font-family: 'Georgia', serif;
+        font-size: 1.1em;
+        line-height: 1.6;
+    }
+    .generated-sql {
+        font-family: 'Courier New', monospace;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 0.375rem;
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    .results-table {
+        max-height: 600px;
+        overflow-y: auto;
+    }
+    .question-examples {
+        font-size: 0.9em;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-robot"></i> AI Query Assistant</h2>
+        <p class="text-muted">Ask questions in natural language and let AI generate SQL queries for you.</p>
+        <div class="alert alert-info">
+            <i class="fas fa-magic"></i>
+            <strong>AI Powered:</strong> Simply ask questions like "Show me top performing campaigns" or "Which campaigns are declining?"
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-comments"></i> Ask Your Question</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="user_question" class="form-label">What would you like to know about your advertising data?</label>
+                        <textarea 
+                            class="form-control ai-question" 
+                            id="user_question" 
+                            name="user_question" 
+                            rows="4" 
+                            placeholder="e.g., Show me campaigns with declining performance, or Which campaigns have the best ROI?"
+                            required>{{ question or '' }}</textarea>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Ask AI
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearQuestion()">
+                            <i class="fas fa-eraser"></i> Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if generated_sql %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5><i class="fas fa-code"></i> Generated SQL Query</h5>
+            </div>
+            <div class="card-body">
+                <div class="generated-sql">
+                    <strong>AI Generated Query:</strong><br>
+                    <code>{{ generated_sql }}</code>
+                </div>
+                <div class="mt-3">
+                    <button class="btn btn-outline-primary btn-sm" onclick="copyToClipboard('{{ generated_sql }}')">
+                        <i class="fas fa-copy"></i> Copy SQL
+                    </button>
+                    <a href="{{ url_for('query') }}?query={{ generated_sql | urlencode }}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-edit"></i> Edit in Query Tool
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if results is defined and results is not none %}
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-table"></i> Query Results</h5>
+                <span class="badge bg-success">{{ row_count }} rows</span>
+            </div>
+            <div class="card-body results-table">
+                {% if table_html %}
+                    {{ table_html | safe }}
+                {% else %}
+                    <p class="text-muted">No results to display.</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-lightbulb"></i> Question Examples</h5>
+            </div>
+            <div class="card-body question-examples">
+                <h6>Performance Analysis:</h6>
+                <div class="mb-3">
+                    <small class="text-muted">Trend analysis:</small>
+                    <div class="mt-1">"Show me campaigns with declining performance"</div>
+                    <div class="mt-1">"Which campaigns are improving?"</div>
+                    <div class="mt-1">"What's our ROI trend over time?"</div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Top performers:</small>
+                    <div class="mt-1">"Show me top 10 campaigns by revenue"</div>
+                    <div class="mt-1">"Which campaigns have the best CTR?"</div>
+                    <div class="mt-1">"What are our highest spending campaigns?"</div>
+                </div>
+
+                <hr>
+                
+                <h6>Comparative Analysis:</h6>
+                <div class="mb-3">
+                    <small class="text-muted">Period comparisons:</small>
+                    <div class="mt-1">"Compare this month to last month"</div>
+                    <div class="mt-1">"Show campaigns with positive growth"</div>
+                    <div class="mt-1">"Which campaigns are declining vs improving?"</div>
+                </div>
+                
+                <div class="mb-3">
+                    <small class="text-muted">Platform analysis:</small>
+                    <div class="mt-1">"How does Meta compare to Google?"</div>
+                    <div class="mt-1">"Which platform has the best performance?"</div>
+                    <div class="mt-1">"Show platform performance breakdown"</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-info-circle"></i> How It Works</h5>
+            </div>
+            <div class="card-body">
+                <ol class="small">
+                    <li><strong>Ask a question</strong> in natural language</li>
+                    <li><strong>AI generates SQL</strong> based on your question</li>
+                    <li><strong>Query executes</strong> against your data</li>
+                    <li><strong>Results displayed</strong> in a table format</li>
+                </ol>
+                <div class="alert alert-warning small">
+                    <i class="fas fa-shield-alt"></i>
+                    <strong>Security:</strong> AI can only access authorized tables and generate SELECT queries only.
+                </div>
+            </div>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5><i class="fas fa-database"></i> Available Data</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2">
+                    <strong>fct__client_engagement</strong>
+                    <small class="text-muted d-block">Daily advertising metrics</small>
+                </div>
+                <div class="mb-2">
+                    <strong>ads_performance_30day_comparison</strong>
+                    <small class="text-muted d-block">Period-over-period analysis</small>
+                </div>
+                <a href="{{ url_for('tables') }}" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-table"></i> View Schema
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function clearQuestion() {
+    document.getElementById('user_question').value = '';
+}
+
+function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => {
+            showNotification('SQL copied to clipboard!', 'success');
+        }).catch(() => {
+            fallbackCopyToClipboard(text);
+        });
+    } else {
+        fallbackCopyToClipboard(text);
+    }
+}
+
+function fallbackCopyToClipboard(text) {
+    const textArea = document.createElement('textarea');
+    textArea.value = text;
+    textArea.style.position = 'fixed';
+    textArea.style.left = '-999999px';
+    textArea.style.top = '-999999px';
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        document.execCommand('copy');
+        showNotification('SQL copied to clipboard!', 'success');
+    } catch (err) {
+        showNotification('Failed to copy to clipboard', 'error');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    notification.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 3000);
+}
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.getElementById('user_question');
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = this.scrollHeight + 'px';
+    });
+});
+</script>
+{% endblock %}

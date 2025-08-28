@@ -1,0 +1,253 @@
+# Data Warehouse Table Documentation for AI/Chatbot Interaction
+
+## OVERVIEW
+This document provides comprehensive information about the two main tables in the advertising analytics data warehouse. These tables are designed to support business intelligence and reporting needs for advertising performance analysis.
+
+---
+
+## TABLE 1: ads_performance_30day_comparison
+
+### PURPOSE
+This table provides period-over-period comparison of advertising performance. It shows how well ads are performing in the current 30-day period compared to the previous 30-day period. It's designed for business users to quickly see trends, identify improving or declining performance, and make data-driven decisions about advertising campaigns.
+
+### BUSINESS USE CASES
+- **Trend Analysis**: Identify improving or declining campaign performance
+- **Period Comparisons**: Compare current month vs previous month performance
+- **Executive Reporting**: Quick visual assessment of performance trends
+- **Campaign Optimization**: Identify which campaigns need attention
+- **ROI Analysis**: Track return on advertising investment over time
+
+### COLUMN REFERENCE
+
+#### DIMENSIONS (What, When, Where)
+| Column | Data Type | Description | Example Values |
+|--------|-----------|-------------|----------------|
+| date | DATE | The specific date this analysis is for | 2025-06-09 |
+| platform | VARCHAR | Advertising platform | Meta, Google, TikTok |
+| account | VARCHAR | Account identifier | AcctA, AcctB |
+| campaign | VARCHAR | Campaign name | Generic_Search, Brand_Awareness |
+| country | VARCHAR | Target country | US, UK, CA |
+| device | VARCHAR | Device type | Desktop, Mobile, Tablet |
+
+#### DAILY METRICS (Single Day Performance)
+| Column | Data Type | Description | Calculation |
+|--------|-----------|-------------|-------------|
+| daily_spend | DECIMAL | Money spent on ads today | Raw value |
+| daily_clicks | INTEGER | Clicks received today | Raw value |
+| daily_impressions | INTEGER | Impressions shown today | Raw value |
+| daily_conversions | INTEGER | Sales/actions today | Raw value |
+| daily_revenue | DECIMAL | Money made today | Raw value |
+| daily_ctr_percentage | DECIMAL | Click-through rate today | (clicks ÷ impressions) × 100 |
+| daily_cpc | DECIMAL | Cost per click today | spend ÷ clicks |
+| daily_cpm | DECIMAL | Cost per 1000 impressions | (spend ÷ impressions) × 1000 |
+| daily_conversion_rate | DECIMAL | Conversion rate today | (conversions ÷ clicks) × 100 |
+| daily_cost_per_conversion | DECIMAL | Cost per conversion today | spend ÷ conversions |
+| daily_roas_percentage | DECIMAL | Return on ad spend today | (revenue ÷ spend) × 100 |
+
+#### LAST 30 DAYS AGGREGATES (Current Period)
+| Column | Data Type | Description | Aggregation |
+|--------|-----------|-------------|-------------|
+| last_30days_spend | DECIMAL | Total spend over last 30 days | SUM |
+| last_30days_clicks | INTEGER | Total clicks over last 30 days | SUM |
+| last_30days_impressions | INTEGER | Total impressions over last 30 days | SUM |
+| last_30days_conversions | INTEGER | Total conversions over last 30 days | SUM |
+| last_30days_revenue | DECIMAL | Total revenue over last 30 days | SUM |
+| last_30days_avg_ctr | DECIMAL | Average CTR over last 30 days | AVG |
+| last_30days_avg_cpc | DECIMAL | Average CPC over last 30 days | AVG |
+| last_30days_avg_cpm | DECIMAL | Average CPM over last 30 days | AVG |
+| last_30days_avg_conversion_rate | DECIMAL | Average conversion rate over last 30 days | AVG |
+| last_30days_avg_cost_per_conversion | DECIMAL | Average cost per conversion over last 30 days | AVG |
+| last_30days_avg_roas | DECIMAL | Average ROAS over last 30 days | AVG |
+
+#### PRIOR 30 DAYS AGGREGATES (Comparison Period)
+| Column | Data Type | Description | Aggregation |
+|--------|-----------|-------------|-------------|
+| prior_30days_spend | DECIMAL | Total spend over previous 30 days | SUM |
+| prior_30days_clicks | INTEGER | Total clicks over previous 30 days | SUM |
+| prior_30days_impressions | INTEGER | Total impressions over previous 30 days | SUM |
+| prior_30days_conversions | INTEGER | Total conversions over previous 30 days | SUM |
+| prior_30days_revenue | DECIMAL | Total revenue over previous 30 days | SUM |
+| prior_30days_avg_ctr | DECIMAL | Average CTR over previous 30 days | AVG |
+| prior_30days_avg_cpc | DECIMAL | Average CPC over previous 30 days | AVG |
+| prior_30days_avg_cpm | DECIMAL | Average CPM over previous 30 days | AVG |
+| prior_30days_avg_conversion_rate | DECIMAL | Average conversion rate over previous 30 days | AVG |
+| prior_30days_avg_cost_per_conversion | DECIMAL | Average cost per conversion over previous 30 days | AVG |
+| prior_30days_avg_roas | DECIMAL | Average ROAS over previous 30 days | AVG |
+
+#### PERCENTAGE CHANGES (Period-over-Period)
+| Column | Data Type | Description | Calculation |
+|--------|-----------|-------------|-------------|
+| spend_pct_change | DECIMAL | Spend change between periods | ((current - prior) ÷ prior) × 100 |
+| clicks_pct_change | DECIMAL | Clicks change between periods | ((current - prior) ÷ prior) × 100 |
+| impressions_pct_change | DECIMAL | Impressions change between periods | ((current - prior) ÷ prior) × 100 |
+| conversions_pct_change | DECIMAL | Conversions change between periods | ((current - prior) ÷ prior) × 100 |
+| ctr_pct_change | DECIMAL | CTR change between periods | ((current - prior) ÷ prior) × 100 |
+| cpc_pct_change | DECIMAL | CPC change between periods | ((current - prior) ÷ prior) × 100 |
+| cpm_pct_change | DECIMAL | CPM change between periods | ((current - prior) ÷ prior) × 100 |
+| conversion_rate_pct_change | DECIMAL | Conversion rate change between periods | ((current - prior) ÷ prior) × 100 |
+| cost_per_conversion_pct_change | DECIMAL | Cost per conversion change between periods | ((current - prior) ÷ prior) × 100 |
+| revenue_pct_change | DECIMAL | Revenue change between periods | ((current - prior) ÷ prior) × 100 |
+| roas_pct_change | DECIMAL | ROAS change between periods | ((current - prior) ÷ prior) × 100 |
+
+#### TREND INDICATORS (Visual Performance)
+| Column | Data Type | Description | Values |
+|--------|-----------|-------------|--------|
+| ctr_trend | VARCHAR | CTR trend indicator | 🟢 (improving), 🔴 (declining), 🟡 (same) |
+| cpc_trend | VARCHAR | CPC trend indicator | 🟢 (decreasing/good), 🔴 (increasing/bad), 🟡 (same) |
+| conversion_trend | VARCHAR | Conversion rate trend indicator | 🟢 (improving), 🔴 (declining), 🟡 (same) |
+| revenue_trend | VARCHAR | Revenue trend indicator | 📈 (increased), 📉 (decreased), ➡️ (same) |
+| roas_trend | VARCHAR | ROAS trend indicator | 🟢 (improving), 🔴 (declining), 🟡 (same) |
+
+#### METADATA
+| Column | Data Type | Description |
+|--------|-----------|-------------|
+| last_30days_period | VARCHAR | Date range for current 30-day period |
+| prior_30days_period | VARCHAR | Date range for previous 30-day period |
+| comparison_date | DATE | Date this analysis is based on |
+| created_at | TIMESTAMP | When this analysis was last updated |
+
+---
+
+## TABLE 2: fct__client_engagement
+
+### PURPOSE
+This is the main fact table that contains all the raw advertising performance data. It's the foundation table that stores daily advertising metrics and can be used for detailed analysis, custom reporting, and building other specialized views.
+
+### BUSINESS USE CASES
+- **Daily Analysis**: Detailed performance for any specific date
+- **Custom Reporting**: Build custom reports and dashboards
+- **Historical Analysis**: Long-term trend identification
+- **Granular Analysis**: Drill-down into specific campaigns, platforms, or time periods
+- **Data Foundation**: Source for building other analytical views
+
+### COLUMN REFERENCE
+
+#### DIMENSIONS (What, When, Where)
+| Column | Data Type | Description | Example Values |
+|--------|-----------|-------------|----------------|
+| date | DATE | The date of advertising activity | 2025-06-09 |
+| platform | VARCHAR | Advertising platform | Meta, Google, TikTok |
+| account | VARCHAR | Account identifier | AcctA, AcctB |
+| campaign | VARCHAR | Campaign name | Generic_Search, Brand_Awareness |
+| country | VARCHAR | Target country | US, UK, CA |
+| device | VARCHAR | Device type | Desktop, Mobile, Tablet |
+
+#### CORE METRICS (Raw Performance Data)
+| Column | Data Type | Description | Source |
+|--------|-----------|-------------|--------|
+| spend | DECIMAL | Money spent on advertising | Raw from platform |
+| clicks | INTEGER | Number of clicks received | Raw from platform |
+| impressions | INTEGER | Number of times ads were shown | Raw from platform |
+| conversions | INTEGER | Number of sales/actions | Raw from platform |
+| revenue | DECIMAL | Money generated | Raw from platform |
+
+#### CALCULATED METRICS (Derived Performance)
+| Column | Data Type | Description | Calculation |
+|--------|-----------|-------------|-------------|
+| ctr_percentage | DECIMAL | Click-through rate | (clicks ÷ impressions) × 100 |
+| cpc | DECIMAL | Cost per click | spend ÷ clicks |
+| cpm | DECIMAL | Cost per 1000 impressions | (spend ÷ impressions) × 1000 |
+| conversion_rate | DECIMAL | Conversion rate | (conversions ÷ clicks) × 100 |
+| cost_per_conversion | DECIMAL | Cost per conversion | spend ÷ conversions |
+| return_on_adspend | DECIMAL | Return on investment percentage | (revenue ÷ spend) × 100 |
+
+#### TECHNICAL METADATA
+| Column | Data Type | Description |
+|--------|-----------|-------------|
+| source_loaded_at | TIMESTAMP | When this data was last loaded from source |
+
+---
+
+## QUERY PATTERNS AND EXAMPLES
+
+### TREND ANALYSIS QUERIES
+```sql
+-- Show campaigns with declining performance
+SELECT campaign, platform, ctr_trend, roas_trend 
+FROM ads_performance_30day_comparison 
+WHERE ctr_trend = '🔴' OR roas_trend = '🔴'
+LIMIT 100;
+
+-- Show improving campaigns
+SELECT campaign, platform, ctr_trend, roas_trend 
+FROM ads_performance_30day_comparison 
+WHERE ctr_trend = '🟢' AND roas_trend = '🟢'
+LIMIT 100;
+```
+
+### PERFORMANCE COMPARISON QUERIES
+```sql
+-- Compare current vs previous period
+SELECT campaign, 
+       last_30days_revenue, prior_30days_revenue,
+       revenue_pct_change
+FROM ads_performance_30day_comparison 
+WHERE revenue_pct_change > 0
+ORDER BY revenue_pct_change DESC
+LIMIT 10;
+```
+
+### AGGREGATION QUERIES
+```sql
+-- Top campaigns by revenue
+SELECT campaign, SUM(revenue) as total_revenue 
+FROM fct__client_engagement 
+GROUP BY campaign 
+ORDER BY total_revenue DESC 
+LIMIT 10;
+
+-- Platform performance comparison
+SELECT platform, 
+       SUM(spend) as total_spend,
+       SUM(revenue) as total_revenue,
+       AVG(ctr_percentage) as avg_ctr
+FROM fct__client_engagement 
+GROUP BY platform;
+```
+
+### TIME-BASED ANALYSIS
+```sql
+-- Daily performance over time
+SELECT date, SUM(spend) as daily_spend, SUM(revenue) as daily_revenue
+FROM fct__client_engagement 
+WHERE date >= CURRENT_DATE - INTERVAL '7 days'
+GROUP BY date
+ORDER BY date DESC;
+```
+
+---
+
+## KEY DIFFERENCES BETWEEN TABLES
+
+| Aspect | ads_performance_30day_comparison | fct__client_engagement |
+|--------|----------------------------------|------------------------|
+| **Purpose** | Pre-calculated comparisons | Raw daily data |
+| **Granularity** | Daily with 30-day aggregates | Daily only |
+| **Use Case** | Business analysis & trends | Detailed analysis |
+| **Complexity** | High (many calculated fields) | Low (raw + basic calculations) |
+| **Performance** | Optimized for comparison queries | Optimized for aggregation |
+| **Trend Data** | Built-in trend indicators | Requires custom analysis |
+
+---
+
+## COMMON BUSINESS QUESTIONS
+
+### Performance Monitoring
+- "Which campaigns are declining in performance?"
+- "What's our ROI trend over time?"
+- "Which platforms are performing best?"
+
+### Comparative Analysis
+- "How does this month compare to last month?"
+- "Which campaigns showed the most improvement?"
+- "What's our spend efficiency trend?"
+
+### Operational Insights
+- "What are our top spending campaigns?"
+- "Which campaigns have the best conversion rates?"
+- "How does mobile vs desktop performance compare?"
+
+### Strategic Planning
+- "Where should we allocate more budget?"
+- "Which campaigns need optimization?"
+- "What's our overall advertising effectiveness?"

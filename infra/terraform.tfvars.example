@@ -1,0 +1,64 @@
+# =============================================================================
+# Analytics Platform Infrastructure - Terraform Variables Example
+# =============================================================================
+# Copy this file to terraform.tfvars and update with your actual values
+# cp terraform.tfvars.example terraform.tfvars
+
+# =============================================================================
+# Snowflake Configuration
+# =============================================================================
+snowflake_account         = "YOUR_SNOWFLAKE_ACCOUNT_ID"
+snowflake_organization    = "YOUR_SNOWFLAKE_ORG_ID"
+snowflake_username        = "YOUR_SNOWFLAKE_USERNAME"
+snowflake_password        = "YOUR_SNOWFLAKE_PASSWORD"
+snowflake_host            = "YOUR_ACCOUNT_ID.snowflakecomputing.com"
+snowflake_role            = "accountadmin"  # Optional, defaults to accountadmin
+
+# =============================================================================
+# Airbyte Configuration
+# =============================================================================
+airbyte_workspace_id      = "YOUR_AIRBYTE_WORKSPACE_ID"
+api_key                   = "YOUR_AIRBYTE_API_KEY"
+airbyte_client_id         = "YOUR_AIRBYTE_CLIENT_ID"
+airbyte_client_secret     = "YOUR_AIRBYTE_CLIENT_SECRET"
+
+# =============================================================================
+# PostgreSQL/Supabase Configuration
+# =============================================================================
+postgres_database         = "postgres"
+postgres_host             = "YOUR_SUPABASE_HOST.db.supabase.co"
+postgres_username         = "postgres"
+postgres_password         = "YOUR_SUPABASE_PASSWORD"
+postgres_schema           = "public"  # Optional, defaults to public
+postgres_port             = 5432      # Optional, defaults to 5432
+
+# =============================================================================
+# Third-party User Configuration
+# =============================================================================
+third_party_user_email    = "integration@yourcompany.com"
+third_party_user_password = "SECURE_PASSWORD_FOR_INTEGRATION_USER"
+third_party_user_name     = "wide_platform_user"  # Optional, defaults to wide_platform_user
+
+# =============================================================================
+# How to get these values:
+# =============================================================================
+# 
+# Snowflake:
+# - Account ID: Found in your Snowflake URL or account settings
+# - Organization ID: Found in your Snowflake account settings
+# - Username/Password: Your Snowflake admin credentials
+# - Host: Usually YOUR_ACCOUNT_ID.snowflakecomputing.com
+#
+# Airbyte:
+# - Workspace ID: Found in Airbyte Cloud workspace settings
+# - API Key: Generate in Airbyte Cloud API settings
+# - Client ID/Secret: Found in Airbyte Cloud OAuth settings
+#
+# Supabase:
+# - Host: Found in your Supabase project settings
+# - Password: Your Supabase database password
+# - Database: Usually "postgres" for Supabase
+#
+# Third-party User:
+# - Email: Use a dedicated email for the integration user
+# - Password: Generate a secure password for the integration user

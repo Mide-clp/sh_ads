@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: ads_data
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'DEV') }}"
+    schema: "RAW"
+    description: Landing Zone Layer data
+    tables:
+      - name: ads_spend
+        description: Table containing Ads data

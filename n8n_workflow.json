@@ -1,0 +1,514 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -992,
+        -160
+      ],
+      "id": "224e28c4-9fcb-4403-aa6c-f4ce45a3e303",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "fileSelector": "/home/data/ads_spend.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        -784,
+        -160
+      ],
+      "id": "408f8d29-6412-4278-8d1f-073dd683c176",
+      "name": "Read/Write Files from Disk",
+      "alwaysOutputData": false,
+      "notesInFlow": true,
+      "notes": "Read Ads data from file (locally)"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        -576,
+        -160
+      ],
+      "id": "87307d23-db9a-4bdc-8f83-64a0d1609504",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0de0f9c9-7e22-4b51-ab9e-57ae51681ed7",
+              "name": "=$execution.id",
+              "value": "={{ $execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "486da8aa-d651-4736-8259-6064e592fcff",
+              "name": "$execution.resumeUrl",
+              "value": "={{ $execution.resumeUrl }}",
+              "type": "string"
+            },
+            {
+              "id": "a8daf868-1a40-4be0-a794-c13e9c64243f",
+              "name": "$workflow.id",
+              "value": "={{ $workflow.id }}",
+              "type": "string"
+            },
+            {
+              "id": "74a4fafc-7524-4c85-8096-ac1537c67c8d",
+              "name": "$now",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "bd71caf2-3c67-46d4-a899-5d7b4c67ec26",
+              "name": "fileName",
+              "value": "={{ $('Read/Write Files from Disk').item.json.fileName }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        -160
+      ],
+      "id": "d09cd0aa-0745-47db-b9c1-a567afc43b09",
+      "name": "Edit Fields",
+      "notesInFlow": true,
+      "notes": "Add n8n metadata"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "$execution.id, $execution.resumeUrl, $workflow.id",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -160
+      ],
+      "id": "85e0df70-e550-41fe-ac15-31851b2afb1f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": []
+        },
+        "includeOtherFields": true,
+        "include": "except",
+        "excludeFields": "$execution, $workflow",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        -160
+      ],
+      "id": "62b5ea03-e15c-4e66-94d0-05472d227658",
+      "name": "Edit Fields1",
+      "notesInFlow": true,
+      "notes": "Remove empty JSON metadata"
+    },
+    {
+      "parameters": {
+        "keys": {
+          "key": [
+            {
+              "currentKey": "$now",
+              "newKey": "n8n_loaded_at"
+            },
+            {
+              "currentKey": "$execution.id",
+              "newKey": "n8n_execution_id"
+            },
+            {
+              "currentKey": "$execution.resumeUrl",
+              "newKey": "n8n_execution_resume_url"
+            },
+            {
+              "currentKey": "$workflow.id",
+              "newKey": "n8n_workflow_id"
+            }
+          ]
+        },
+        "additionalOptions": {}
+      },
+      "type": "n8n-nodes-base.renameKeys",
+      "typeVersion": 1,
+      "position": [
+        304,
+        -160
+      ],
+      "id": "9ebc688f-5911-4ef4-9774-3a955d53d6b5",
+      "name": "Rename Keys",
+      "notesInFlow": true,
+      "notes": "Rename metadata columns"
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "ads_spend",
+          "mode": "list",
+          "cachedResultName": "ads_spend"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $json.date }}",
+            "platform": "={{ $json.platform }}",
+            "account": "={{ $json.account }}",
+            "country": "={{ $json.country }}",
+            "campaign": "={{ $json.campaign }}",
+            "device": "={{ $json.device }}",
+            "spend": "={{ $json.spend }}",
+            "clicks": "={{ $json.clicks }}",
+            "impressions": "={{ $json.impressions }}",
+            "conversions": "={{ $json.conversions }}",
+            "n8n_loaded_at": "={{ $json.n8n_loaded_at }}",
+            "n8n_execution_id": "={{ $json.n8n_execution_id }}",
+            "n8n_execution_resume_url": "={{ $json.n8n_execution_resume_url }}",
+            "n8n_workflow_id": "={{ $json.n8n_workflow_id }}",
+            "file_name": "={{ $json.fileName }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "platform",
+              "displayName": "platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "account",
+              "displayName": "account",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "campaign",
+              "displayName": "campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "country",
+              "displayName": "country",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "device",
+              "displayName": "device",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "spend",
+              "displayName": "spend",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "clicks",
+              "displayName": "clicks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "impressions",
+              "displayName": "impressions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "conversions",
+              "displayName": "conversions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "n8n_loaded_at",
+              "displayName": "n8n_loaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "n8n_execution_id",
+              "displayName": "n8n_execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "n8n_execution_resume_url",
+              "displayName": "n8n_execution_resume_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "n8n_workflow_id",
+              "displayName": "n8n_workflow_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "skipOnConflict": true
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1296,
+        -160
+      ],
+      "id": "17bb2f63-f06e-4cae-94ce-0ce7c0d71db2",
+      "name": "Insert rows in a table",
+      "notesInFlow": true,
+      "credentials": {
+        "postgres": {
+          "id": "zTmLRapqmfWcDlyt",
+          "name": "Postgres account"
+        }
+      },
+      "notes": "Insert data into DB"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select MAX(date) from PUBLIC.ads_spend",
+        "options": {
+          "replaceEmptyStrings": true
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        528,
+        -160
+      ],
+      "id": "901d6895-e741-484d-8ae9-44f8530cad04",
+      "name": "Execute a SQL query",
+      "notesInFlow": true,
+      "credentials": {
+        "postgres": {
+          "id": "zTmLRapqmfWcDlyt",
+          "name": "Postgres account"
+        }
+      },
+      "notes": "Read Max date from the DB"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the max value from input\nconst maxValue = $input.first()?.json?.max;\n\n// If input is null/undefined, return all rename keys\nif (!maxValue) {\n  console.log('Input max is null, returning all rename keys');\n  return $('Rename Keys').all();\n}\n\n// Filter rename keys where date is greater than max\nconst filteredRenameKeys = $('Rename Keys').all().filter(item => {\n  if (!item?.json?.date) {\n    return false; // Skip items without date\n  }\n  \n  // Convert both dates to timestamps (numbers) for comparison\n  const itemTimestamp = new Date(item.json.date).getTime();\n  const maxTimestamp = new Date(maxValue).getTime();\n  \n  return itemTimestamp > maxTimestamp;\n});\n\nreturn filteredRenameKeys;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        736,
+        -160
+      ],
+      "id": "485c98e4-c63b-4088-af0f-abe2c7c69e94",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read/Write Files from Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read/Write Files from Disk": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Rename Keys",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rename Keys": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ee92443e-cd96-4830-a445-2ee1ca6b9397",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "73e9952b91cd6446a0f9f735748cdc6626509b880f0678c2aefe8632c130c253"
+  },
+  "id": "0cQVQmKXyYwlOa8v",
+  "tags": []
+}

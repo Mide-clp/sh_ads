@@ -1,0 +1,24 @@
+[Unit]
+Description=Analytics Dashboard Flask Application
+After=network.target
+
+[Service]
+Type=exec
+User=root
+Group=root
+WorkingDirectory=/root/analytics-dashboard
+Environment=PATH=/root/analytics-dashboard/venv/bin
+ExecStart=/root/analytics-dashboard/venv/bin/gunicorn --config gunicorn.conf.py wsgi:app
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=always
+RestartSec=5
+
+# Security settings
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/root/analytics-dashboard
+
+[Install]
+WantedBy=multi-user.target
